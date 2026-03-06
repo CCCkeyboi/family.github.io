@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>原生家庭阴影测试</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%233B82F6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E" type="image/svg+xml">
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to override/extend Tailwind */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Poppins', 'Helvetica';
+            background: linear-gradient(135deg, #E0F2F7 0%, #CFD8DC 100%); /* Calm blue-gray gradient */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: #374151; /* Default dark gray text */
+        }
+        .card-glass {
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: none;
+            color: #3B82F6;
+            font-weight: 600;
+            transition: all 0.3s ease-out;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            color: #2563EB;
+        }
+        .btn-option {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            color: #4B5563;
+            text-align: left;
+            transition: all 0.2s ease-out;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+        .btn-option:hover:not(:disabled) {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .btn-option.selected {
+            background-color: #DBEAFE; /* light blue */
+            border-color: #60A5FA; /* blue-400 */
+            color: #1E40AF; /* blue-800 */
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+        }
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            width: 100%;
+        }
+        .screen.active {
+            display: flex; /* or block, depending on layout */
+            opacity: 1;
+        }
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #CBD5E1; /* Slate-300 */
+            border-radius: 50%;
+            transition: background-color 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .progress-dot.active {
+            background-color: #3B82F6; /* Blue-500 */
+            transform: scale(1.2);
+        }
+    </style>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP CDN for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body class="selection:bg-blue-200 selection:text-blue-800">
+    <div id="app-container" class="relative max-w-xl w-full mx-auto p-4 md:p-8 lg:p-10 flex flex-col items-center justify-center min-h-screen">
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active flex flex-col items-center justify-center text-center p-6 card-glass">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4 animate-fade-in-up">你是否已经逃出原生家庭的阴影？</h1>
+            <p class="text-lg md:text-xl text-gray-600 mb-8 animate-fade-in-up delay-100">测测你的心理独立程度</p>
+            <button id="start-button" class="btn-primary py-4 px-10 text-xl rounded-full focus:outline-none focus:ring-4 focus:ring-blue-300 animate-fade-in-up delay-200">
+                开始测试
+                <i data-lucide="play" class="inline-block w-6 h-6 ml-2 -mr-1 align-middle"></i>
+            </button>
+            <div class="mt-10 text-gray-400 text-sm opacity-70 animate-fade-in-up delay-300">
+                <i data-lucide="info" class="inline-block w-4 h-4 mr-1 align-middle"></i>
+                请根据真实情况作答，答案没有对错
+            </div>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="screen flex-col items-center p-6 card-glass text-center">
+            <div class="flex justify-between items-center w-full mb-6">
+                <p id="question-progress" class="text-sm md:text-base font-medium text-gray-500">第1题 / 共12题</p>
+                <div id="progress-dots" class="flex gap-2"></div>
+            </div>
+
+            <div id="question-content" class="w-full flex-grow flex flex-col justify-center items-center">
+                <p id="question-story" class="text-xl md:text-2xl font-semibold text-gray-800 mb-8 leading-relaxed"></p>
+                <div id="options-container" class="w-full space-y-4">
+                    <!-- Options will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen flex-col items-center text-center p-6 card-glass">
+            <h2 class="text-3xl md:text-4xl font-bold text-blue-600 mb-4 animate-fade-in-up">测试结果</h2>
+            <p class="text-lg md:text-xl text-gray-700 mb-2 animate-fade-in-up delay-100">你的总分是：<span id="final-score" class="text-blue-500 font-bold text-2xl md:text-3xl ml-2">0</span> 分</p>
+            <div class="w-full h-px bg-gray-200 my-6 animate-fade-in-up delay-200"></div>
+            <p id="result-level" class="text-2xl md:text-3xl font-bold mb-4 animate-fade-in-up delay-300"></p>
+            <p id="result-description" class="text-base md:text-lg text-gray-700 leading-relaxed mb-8 animate-fade-in-up delay-400"></p>
+            <button id="restart-button" class="btn-primary py-3 px-8 text-lg rounded-full focus:outline-none focus:ring-4 focus:ring-blue-300 animate-fade-in-up delay-500">
+                重新测试
+                <i data-lucide="rotate-ccw" class="inline-block w-5 h-5 ml-2 -mr-1 align-middle"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Main application logic -->
+    <script type="module" src="./app.js"></script>
+    <script>
+        // Initialize Lucide Icons after the DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

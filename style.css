@@ -1,0 +1,193 @@
+/*
+  TailwindCSS is loaded via CDN in index.html, providing utility classes.
+  This file contains custom styles to define overall aesthetic and handle specific elements not covered by Tailwind,
+  or to refine Tailwind's output with more specific design choices like glassmorphism.
+*/
+
+/* Basic Reset & Box Sizing (often done by Tailwind Preflight, but good practice) */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Base Body Styles (overrides/extends Tailwind defaults) */
+body {
+    /* Font family definitions for modern systems, Poppins for English, default for Chinese */
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Poppins', 'Helvetica';
+    
+    /* Background gradient for a calm, healing atmosphere */
+    background: linear-gradient(135deg, #E0F2F7 0%, #CFD8DC 100%); /* Light blue-gray to slightly darker blue-gray */
+    
+    min-height: 100vh; /* Ensure body takes full viewport height */
+    display: flex;
+    align-items: center; /* Center content vertically */
+    justify-content: center; /* Center content horizontally */
+    padding: 1rem; /* Padding around the main app container */
+    color: #374151; /* Default dark gray text for readability */
+}
+
+/* App Container specific styles */
+#app-container {
+    position: relative;
+    max-width: 48rem; /* Equivalent to max-w-xl from Tailwind, but for explicit max */
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1rem; /* Base padding */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 2rem); /* Adjusted for body padding */
+}
+
+/* Glassmorphism Card Effect */
+.card-glass {
+    background-color: rgba(255, 255, 255, 0.7); /* White with 70% opacity */
+    backdrop-filter: blur(15px); /* Blur effect for elements behind */
+    -webkit-backdrop-filter: blur(15px); /* Safari compatibility */
+    border-radius: 20px; /* Rounded corners */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Subtle, deep shadow */
+    overflow: hidden; /* Ensures content stays within rounded corners */
+    width: 100%; /* Take full width of parent */
+}
+
+/* Primary Button Style */
+.btn-primary {
+    background-color: rgba(255, 255, 255, 0.9); /* White with slightly higher opacity */
+    border: none;
+    color: #3B82F6; /* Blue-500 */
+    font-weight: 600; /* Semibold */
+    transition: all 0.3s ease-out; /* Smooth transitions for hover effects */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Light shadow */
+    padding: 1rem 2.5rem; /* Default padding */
+    border-radius: 9999px; /* Fully rounded/pill shape */
+    cursor: pointer;
+    text-decoration: none; /* Ensure no underline for anchor-like buttons */
+}
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.02); /* Slight lift and scale */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); /* Enhanced shadow on hover */
+    color: #2563EB; /* Blue-600 */
+}
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.btn-primary:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4); /* Focus ring */
+}
+
+/* Option Button Style */
+.btn-option {
+    background-color: rgba(255, 255, 255, 0.8); /* White with 80% opacity */
+    border: 1px solid rgba(0, 0, 0, 0.05); /* Very subtle border */
+    color: #4B5563; /* Gray-700 */
+    text-align: left; /* Align text to the left */
+    transition: all 0.2s ease-out;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); /* Lighter shadow than primary button */
+    padding: 1rem 1.5rem;
+    border-radius: 12px; /* Rounded corners */
+    width: 100%;
+    cursor: pointer;
+}
+.btn-option:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.005); /* Slight lift and scale, less pronounced than primary */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Enhanced shadow on hover */
+    border-color: rgba(59, 130, 246, 0.3); /* Subtle blue border hint */
+}
+.btn-option.selected {
+    background-color: #DBEAFE; /* Light blue-100 */
+    border-color: #60A5FA; /* Blue-400 */
+    color: #1E40AF; /* Blue-800 */
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2); /* More prominent blue shadow */
+    font-weight: 500;
+}
+.btn-option:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Screen Transitions */
+.screen {
+    position: absolute; /* Allows screens to overlap for transition */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none; /* Hidden by default */
+    opacity: 0; /* Fully transparent by default */
+    pointer-events: none; /* Disable interactions when hidden */
+    transition: opacity 0.5s ease-in-out; /* Smooth fade transition */
+    flex-direction: column; /* Default flex direction */
+    justify-content: center; /* Center content vertically */
+    align-items: center; /* Center content horizontally */
+    max-width: 100%; /* Ensure it fits within parent */
+}
+.screen.active {
+    display: flex; /* Show the active screen */
+    opacity: 1; /* Make it visible */
+    pointer-events: auto; /* Enable interactions */
+    position: relative; /* Take up space in the flow */
+}
+
+/* Progress Dots */
+#progress-dots {
+    display: flex;
+    gap: 0.5rem; /* Space between dots */
+}
+.progress-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #CBD5E1; /* Slate-300 */
+    border-radius: 50%;
+    transition: background-color 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+.progress-dot.active {
+    background-color: #3B82F6; /* Blue-500 */
+    transform: scale(1.2); /* Slightly larger when active */
+}
+
+/* Animations for elements within screens (optional, but enhances UX) */
+@keyframes fadeInSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInSlideUp 0.6s ease-out forwards;
+}
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+
+/* Responsive Adjustments */
+@media (min-width: 768px) { /* Medium screens and up */
+    #app-container {
+        padding: 2rem;
+    }
+    .card-glass {
+        padding: 3rem;
+    }
+}
+@media (min-width: 1024px) { /* Large screens and up */
+    #app-container {
+        padding: 3rem;
+    }
+    .card-glass {
+        padding: 4rem;
+    }
+}
+
